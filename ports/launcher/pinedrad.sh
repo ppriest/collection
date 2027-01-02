@@ -497,9 +497,16 @@ stop_programs() {
 # Until its program's first frame a core just loaded shows framebuffer 0 as 640 x 480, on HDMI and
 # the analog port, and framebuffer 0 holds what the program before left there: a frame of another
 # size, seen as stripes, for seconds or for good when no frame comes. Pinedra's logo instead
-# (loading.bgra.gz: 640 x 480, 0xAARRGGBB words; black without it) while the program starts. Write()
-# on /dev/mem ends at Linux's memory, so a mapping (python3: 0.2 s)
-blank_screen() {
+# (loading.bgra.gz: 640 x 480, 0xAARRGGBB words; black without it) while the program starts. Black
+# before a start animation, which every game's start plays unless settings/all.cfg has splash=0, and
+# Pinedra Collection and a core's adjust program never do. Write() on /dev/mem ends at Linux's memory,
+# so a mapping (python3: 0.2 s)
+blank_screen() {                # blank_screen LINE: the line in cores.txt of what starts
+    local p=$PND/loading.bgra.gz
+    case "$1" in
+    *"|config|"* | *"|adjust") ;;
+    *) [ "$(sed -n 's/^splash=\([01]\).*/\1/p' "$PND/settings/all.cfg" 2> /dev/null | tail -n 1)" = 0 ] || p= ;;
+    esac
     python3 -c 'import mmap, os, sys, gzip
 n = 640 * 480 * 4
 m = mmap.mmap(os.open("/dev/mem", os.O_RDWR | os.O_SYNC), n, offset=0x30000000)
@@ -507,7 +514,7 @@ try:
     p = gzip.decompress(open(sys.argv[1], "rb").read())
 except Exception:
     p = b""
-m.write(p if len(p) == n else bytes(n))' "$PND/loading.bgra.gz" 2> /dev/null || log "the screen could not be cleared"
+m.write(p if len(p) == n else bytes(n))' "$p" 2> /dev/null || log "the screen could not be cleared"
 }
 
 game_pid=
@@ -1096,7 +1103,7 @@ handle() {
         log "$name: a program runs already ($*)"
         return 0
     fi
-    blank_screen
+    blank_screen "$line"
     local was=$*
     drop_caretakers "$@"
     for i in $(seq 50); do

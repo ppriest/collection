@@ -54,6 +54,7 @@ run pilotwings64_display sh ../pilotwings64/test-display.sh
 run pinned bash tests/pinned.sh
 run sgd_storage bash tests/sgd_storage.sh
 run pins bash tests/pins.sh
+run loading_picture bash tests/loading_picture.sh
 run played bash tests/played.sh
 run prepare bash tests/prepare.sh
 run gog_language bash tests/gog_language.sh
