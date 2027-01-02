@@ -81,8 +81,8 @@ int install_on_usb(const char *path);
 void install_tools(const char *dir);
 
 /* the certificate list curl checks the hosts with: update_all's (its downloader keeps it current), else the
- * one Pinedra ships (pinedra/cacert.pem, 0.32.1: a MiSTer where update_all never ran has none); NULL
- * without either */
+ * one Pinedra ships (pinedra/cacert.pem, 0.32.1: a MiSTer where update_all never ran has none). One that is
+ * empty or damaged is passed over; NULL without a usable one */
 const char *install_cacert(void);
 /* the language taken where a setup file holds a file once per language: one of a plan's `lang`, set before
  * install_scan (the listing's sizes are that language's files'). NULL or "": INST_LANGUAGE. A name with

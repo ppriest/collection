@@ -98,10 +98,9 @@ FAT = os.environ.get("PND_FAT", "/media/fat")
 PND = os.path.join(FAT, "pinedra")
 # the certificate list: update_all's (its downloader keeps it current), else the one Pinedra ships
 # (pinedra/cacert.pem: the MiSTer's Linux has none of its own, so a card where update_all never ran
-# could not check any host)
-CACERT = os.path.join(FAT, "Scripts/.config/downloader/cacert.pem")
-if not os.path.exists(CACERT):
-    CACERT = os.path.join(PND, "cacert.pem")
+# could not check any host). update_all's can be there and broken, empty after a card's fault for one: it is
+# passed over then, as update_all itself does
+CACERTS = (os.path.join(FAT, "Scripts/.config/downloader/cacert.pem"), os.path.join(PND, "cacert.pem"))
 SECTION = "pinedra_gpu"
 # Pinedra's public database, by the address the file Pinedra gives out for update_all names: a card without
 # that file (an offline install) asks it for a newer release, and an update there writes the file (write_entry)
@@ -143,8 +142,11 @@ def tag(s):
 
 
 def context():
-    if os.path.exists(CACERT):
-        return ssl.create_default_context(cafile=CACERT)
+    for pem in CACERTS:
+        try:
+            return ssl.create_default_context(cafile=pem)
+        except OSError:             # not there, or no certificate in it (ssl.SSLError is one too)
+            pass
     return ssl.create_default_context()
 
 

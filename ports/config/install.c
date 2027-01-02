@@ -420,11 +420,34 @@ int install_ways(const char *id, char *w1, size_t n1, char *w2, size_t n2)
 static char tools[PATHLEN] = ".";
 void install_tools(const char *dir) { snprintf(tools, sizeof tools, "%s", dir); }
 
+/* whether a certificate list can be used: a certificate at least, each one whole, no zero bytes (what a card's
+ * fault leaves). The check update_all makes of the same file */
+static int pem_usable(const char *path)
+{
+    FILE *f = fopen(path, "rb");
+    if (!f)
+        return 0;
+    char line[1024];
+    int whole = 0, in = 0, bad = 0;
+    while (!bad && fgets(line, sizeof line, f)) {
+        size_t n = strlen(line);
+        if (!n || (line[n - 1] != '\n' && n < sizeof line - 1 && !feof(f)))
+            bad = 1;            /* (a zero byte ends the string before the line's end) */
+        else if (!strncmp(line, "-----BEGIN CERTIFICATE-----", 27))
+            bad = in, in = 1;
+        else if (!strncmp(line, "-----END CERTIFICATE-----", 25))
+            bad = !in, in = 0, whole++;
+    }
+    bad |= ferror(f) != 0;
+    fclose(f);
+    return !bad && !in && whole > 0;
+}
+
 const char *install_cacert(void)
 {
     static const char *const pem[] = { "/media/fat/Scripts/.config/downloader/cacert.pem", "/media/fat/pinedra/cacert.pem" };
     for (int i = 0; i < 2; i++)
-        if (access(pem[i], R_OK) == 0)
+        if (pem_usable(pem[i]))
             return pem[i];
     return NULL;
 }
