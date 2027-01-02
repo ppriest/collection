@@ -39,8 +39,9 @@ tail_of() { [ -f "$1" ] && { section "$1 (its last $2 lines)"; tail -n "$2" "$1"
     # the certificate list curl checks the hosts with (update_all's, else Pinedra's), and each port whose own
     # main program starts it (cores.txt's "main": gibletto's) as its setup left it: Collection takes one as
     # set up with games/DIR/MANIFEST, his main and MiSTer.ini's section, its version games/DIR/VERSION
-    if [ -f "$FAT/Scripts/.config/downloader/cacert.pem" ]; then echo "Certificates: update_all's"
-    elif [ -f "$PND/cacert.pem" ]; then echo "Certificates: Pinedra's (update_all's not there)"
+    c="$FAT/Scripts/.config/downloader/cacert.pem"
+    if grep -q '^-----END CERTIFICATE-----' "$c" 2> /dev/null; then echo "Certificates: update_all's"
+    elif [ -f "$PND/cacert.pem" ]; then echo "Certificates: Pinedra's (update_all's $([ -f "$c" ] && echo damaged || echo not there))"
     else echo "Certificates: none"; fi
     for d in $(grep -v '^#' "$PND/cores.txt" 2> /dev/null | grep -E '\|main(\||$)' | cut -d'|' -f2 | sort -u); do
         g="$FAT/games/$d" up=$(echo "$d" | tr '[:lower:]' '[:upper:]')
